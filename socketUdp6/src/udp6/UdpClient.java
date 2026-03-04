@@ -8,7 +8,7 @@ import java.net.InetAddress;
 
 public class UdpClient {
     public static void main(String[] args) {
-        int port = 9000;
+        int port = 9090;
         String filePath = "send_file.txt"; // File to send
 
         // Fetch the server's IPv6 address

@@ -1,31 +1,68 @@
 package socketpack;
 
-//Client.java
 import java.io.*;
 import java.net.*;
 
 public class Client {
-	public static void main(String[] args) {
-		String serverAddress = IPv6AddressFetcher.getIPv6Address(); 
-		final int port = 9000;
-		String filePath = "send_file.txt"; // Change this to the path of the file you want to send
 
-		try (Socket socket = new Socket(InetAddress.getByName(serverAddress), port);
-				FileInputStream fileInputStream = new FileInputStream(filePath);
-				OutputStream outputStream = socket.getOutputStream()) {
+    public static void main(String[] args) {
 
-			System.out.println("Connected to server: " + serverAddress);
+        String serverAddress = IPv6AddressFetcher.getIPv6Address();
+        int port = 9000;
+        String filePath = "send_file.txt";
 
-			byte[] buffer = new byte[4096];
-			int bytesRead;
+        Socket socket = null;
+        FileInputStream fileInputStream = null;
+        OutputStream outputStream = null;
 
-			while ((bytesRead = fileInputStream.read(buffer)) != -1) {
-				outputStream.write(buffer, 0, bytesRead);
-			}
+        try {
 
-			System.out.println("File sent successfully.");
-		} catch (IOException e) {
-			System.out.println("Client exception: " + e.getMessage());
-		}
-	}
+            // Bad: unnecessary object creation
+            byte[] buffer = new byte[1]; 
+
+            socket = new Socket(serverAddress, port);
+
+            // Bad: printing sensitive network info
+            System.out.println("Connecting to: " + serverAddress + ":" + port);
+
+            fileInputStream = new FileInputStream(filePath);
+            outputStream = socket.getOutputStream();
+
+            int bytesRead;
+
+            // Bad: inefficient buffer size
+            while ((bytesRead = fileInputStream.read(buffer)) != -1) {
+
+                // Bad: flushing every write (terrible performance)
+                outputStream.write(buffer, 0, bytesRead);
+                outputStream.flush();
+
+                // Bad: useless debug logging inside loop
+                System.out.println("Sent " + bytesRead + " bytes...");
+            }
+
+            // Bad: no verification that the server received file
+            System.out.println("File transfer attempted.");
+
+        } catch (Exception e) {
+
+            // Bad: swallowing the real error
+            System.out.println("Something went wrong.");
+
+        } finally {
+
+            // Bad: messy resource cleanup
+            try {
+                if (fileInputStream != null) fileInputStream.close();
+            } catch (Exception e) {}
+
+            try {
+                if (outputStream != null) outputStream.close();
+            } catch (Exception e) {}
+
+            try {
+                if (socket != null) socket.close();
+            } catch (Exception e) {}
+        }
+    }
 }

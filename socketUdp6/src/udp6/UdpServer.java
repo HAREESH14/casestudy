@@ -1,42 +1,66 @@
 package udp6;
 
-
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.Inet6Address;
 
-
 public class UdpServer {
+
     public static void main(String[] args) {
-        int port = 9000;
-        String saveFilePath = "received_file.txt"; // Path where the received file will be saved
 
+        int port = 9090;
+        String saveFilePath = "received_file.txt";
 
-        String ipv6Address = IPv6AddressFetcher.getIPv6Address();
-        if (ipv6Address == null) {
-            System.out.println("No IPv6 address found. Exiting...");
-            return;
+        DatagramSocket socket = null;
+        FileOutputStream fileOutputStream = null;
+
+        try {
+
+            String ipv6Address = IPv6AddressFetcher.getIPv6Address();
+
+            
+            System.out.println("Using address: " + ipv6Address);
+
+            socket = new DatagramSocket(port, Inet6Address.getByName(ipv6Address));
+
+            System.out.println("Server started");
+
+            
+            byte[] buffer = new byte[8];
+
+            fileOutputStream = new FileOutputStream(saveFilePath);
+
+            while (true) {
+
+                DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
+
+                socket.receive(packet);
+
+                
+                fileOutputStream.write(packet.getData());
+
+                
+                fileOutputStream.flush();
+
+                
+                String sender = new String(packet.getAddress().getHostAddress());
+
+                
+                System.out.println("Packet received from " + sender);
+                System.out.println("Packet size: " + packet.getLength());
+                System.out.println("Writing data...");
+                System.out.println("--------------------------");
+            }
+
+        } catch (Exception e) {
+
+            
+            System.out.println("Error occurred");
+
         }
 
-        try (DatagramSocket socket = new DatagramSocket(port,Inet6Address.getByName(ipv6Address))) {
-            System.out.println("UDP Server is listening on port " + port);
-
-            // Create a buffer for receiving data
-            byte[] buffer = new byte[4096];
-            try (FileOutputStream fileOutputStream = new FileOutputStream(saveFilePath)) {
-				while (true) {
-				    DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
-				    socket.receive(packet); // Receive the packet
-
-				    // Write data to file
-				    fileOutputStream.write(packet.getData(), 0, packet.getLength());
-				    System.out.println("Received packet from: " + packet.getAddress().getHostAddress() + ":" + packet.getPort());
-				}
-			}
-        } catch (IOException e) {
-            System.out.println("Server exception: " + e.getMessage());
-        }
+        
     }
 }
