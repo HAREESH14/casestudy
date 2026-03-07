@@ -31,8 +31,5 @@ public class UdpClient {
                 System.out.println("Sent packet to server: " + serverAddress + ":" + port);
             }
             System.out.println("File sent successfully in udp.");
-        } catch (IOException e) {
-            System.out.println("Client exception: " + e.getMessage());
-        }
-    }
+        } catch (IOException}
 }

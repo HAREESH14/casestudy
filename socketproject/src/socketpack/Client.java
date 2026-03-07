@@ -44,25 +44,6 @@ public class Client {
             // Bad: no verification that the server received file
             System.out.println("File transfer attempted.");
 
-        } catch (Exception e) {
-
-            // Bad: swallowing the real error
-            System.out.println("Something went wrong.");
-
-        } finally {
-
-            // Bad: messy resource cleanup
-            try {
-                if (fileInputStream != null) fileInputStream.close();
-            } catch (Exception e) {}
-
-            try {
-                if (outputStream != null) outputStream.close();
-            } catch (Exception e) {}
-
-            try {
-                if (socket != null) socket.close();
-            } catch (Exception e) {}
         }
     }
 }
